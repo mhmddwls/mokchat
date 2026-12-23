@@ -1,356 +1,130 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>المستقبل الذكي - ChatGPT Clone</title>
-    <!-- خطوط عربية حديثة -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- مكتبة لتنسيق الكود -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
-    <!-- مكتبة أيقونات -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <style>
-        :root {
-            --bg-color: #343541;
-            --sidebar-color: #202123;
-            --input-bg: #40414f;
-            --text-primary: #ececf1;
-            --text-secondary: #c5c5d2;
-            --user-msg-bg: #343541;
-            --bot-msg-bg: #444654;
-            --accent-color: #10a37f;
-            --border-radius: 8px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            outline: none;
-        }
-
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            height: 100vh;
-            display: flex;
-            overflow: hidden;
-        }
-
-        /* الشريط الجانبي */
-        .sidebar {
-            width: 260px;
-            background-color: var(--sidebar-color);
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s ease;
-            border-left: 1px solid #565869;
-        }
-
-        .new-chat-btn {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px;
-            border: 1px solid var(--text-secondary);
-            border-radius: var(--border-radius);
-            background: transparent;
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: 0.2s;
-            font-size: 14px;
-        }
-
-        .new-chat-btn:hover {
-            background-color: rgba(255,255,255,0.1);
-        }
-
-        .history-list {
-            flex: 1;
-            overflow-y: auto;
-            margin-top: 20px;
-        }.history-item {
-            padding: 10px;
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            color: var(--text-secondary);
-            font-size: 14px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-bottom: 5px;
-        }
-
-        .history-item:hover {
-            background-color: #2a2b32;
-        }
-
-        .settings-btn {
-            padding: 12px;
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-primary);
-            margin-top: 10px;
-        }
-
-        /* منطقة المحادثة */
-        .main-chat {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-
-        .chat-container {
-            flex: 1;
-            overflow-y: auto;
-            padding-bottom: 120px;
-        }
-
-        .message-row {
-            padding: 24px 0;
-            width: 100%;
-            border-bottom: 1px solid rgba(0,0,0,0.1);
-        }
-
-        .message-row.user {
-            background-color: var(--user-msg-bg);
-        }
-
-        .message-row.bot {
-            background-color: var(--bot-msg-bg);
-        }
-
-        .message-content {
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            gap: 20px;
-            padding: 0 20px;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-
-        .avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .user .avatar {
-            background: #5436da;
-            color: white;
-        }
-
-        .bot .avatar {
-            background: var(--accent-color);
-            color: white;
-        }
-
-        .text-content {
-            flex: 1;
-            overflow-x: hidden;
-        }
-
-        /* منطقة الإدخال */
-        .input-area {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background-image: linear-gradient(180deg, rgba(53,53,65,0), #353541 50%);
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .input-container {
-            width: 100%;
-            max-width: 800px;
-            position: relative;
-            background-color: var(--input-bg);
-            border-radius: 12px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            display: flex;
-            align-items: flex-end;
-            padding: 10px 10px 10px 16px;
-        }
-
-        textarea {
-            width: 100%;
-            background: transparent;
-            border: none;
-            color: white;
-            resize: none;
-            max-height: 200px;
-            font-family: inherit;
-            font-size: 16px;
-            padding: 4px 0;
-        }
-
-        .send-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            padding: 5px;
-            transition: 0.2s;
-        }
-
-        .send-btn.active {
-            color: var(--accent-color);
-        }
-
-        /* نافذة الإعدادات */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .modal.active {
-            display: flex;
-        }.modal-content {
-            background: var(--sidebar-color);
-            padding: 30px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 400px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: var(--text-secondary);
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 10px;
-            border-radius: 6px;
-            border: 1px solid #565869;
-            background: var(--input-bg);
-            color: white;
-        }
-
-        .btn-save {
-            width: 100%;
-            padding: 10px;
-            background: var(--accent-color);
-            border: none;
-            color: white;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        /* Code Blocks */
-        pre {
-            background: #1e1e1e !important;
-            padding: 15px;
-            border-radius: 6px;
-            overflow-x: auto;
-            margin: 10px 0;
-        }
-
-        code {
-            font-family: 'Fira Code', monospace;
-            font-size: 14px;
-        }
-
-        .hidden { display: none; }
-
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .sidebar {
-                position: absolute;
-                height: 100%;
-                z-index: 100;
-                transform: translateX(100%);
-            }
-            .sidebar.open {
-                transform: translateX(0);
-            }
-            .mobile-menu-btn {
-                position: absolute;
-                top: 10px;
-                right: 10px;
-                z-index: 200;
-                background: var(--sidebar-color);
-                border: none;
-                color: white;
-                padding: 8px;
-                border-radius: 5px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المساعد الذكي المتطور</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg-color:#343541;--sidebar-color:#202123;--input-bg:#40414f;--text-color:#ececf1;--user-bubble:#343541;--ai-bubble:#444654;--accent-color:#10a37f;--border-color:#4d4d4f}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:var(--bg-color);color:var(--text-color);display:flex;height:100vh;height:100dvh;overflow:hidden}
+.sidebar{width:260px;background:var(--sidebar-color);display:flex;flex-direction:column;padding:10px;transition:transform .3s;z-index:100;flex-shrink:0}
+.new-chat-btn{border:1px solid var(--border-color);border-radius:5px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer;background:transparent;color:white;text-align:right;margin-bottom:20px}
+.new-chat-btn:hover,.history-item:hover,.settings-btn:hover{background:#2b2c2f}
+.history-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.history-item{padding:10px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:8px;color:#ececf1;font-size:14px}
+.history-item.active{background:#343541}.history-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.delete-chat{border:0;color:#aaa;background:transparent;padding:5px;cursor:pointer}.delete-chat:hover{color:#f77}
+.settings-btn{margin-top:10px;padding:10px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.main-chat{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.chat-container{flex:1;overflow-y:auto;padding-bottom:150px;scroll-behavior:smooth}
+.message{padding:24px;display:flex;gap:20px;border-bottom:1px solid rgba(0,0,0,.1)}
+.message.user{background:var(--user-bubble)}.message.ai{background:var(--ai-bubble)}
+.avatar{width:30px;height:30px;border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar.user{background:#5436da}.avatar.ai{background:var(--accent-color)}.avatar i{color:white;font-size:14px}
+.message-content{flex:1;min-width:0;line-height:1.7;overflow-wrap:anywhere}
+.message-content p{margin-bottom:10px}.message-content pre{background:#1e1e1e;padding:15px;border-radius:6px;overflow-x:auto;margin:10px 0;direction:ltr;text-align:left}
+.message-content code{font-family:monospace;font-size:14px}.message-content ul,.message-content ol{padding-right:22px;margin-bottom:10px}
+.input-area{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(53,53,65,0),#353541 50%);padding:20px;display:flex;justify-content:center}
+.input-wrapper{width:100%;max-width:800px;background:var(--input-bg);border-radius:12px;padding:10px 15px;box-shadow:0 0 15px #0002;display:flex;align-items:flex-end;gap:10px}
+textarea{width:100%;background:transparent;border:0;color:white;resize:none;max-height:200px;padding:10px;outline:none;font-size:16px;line-height:1.5}
+.send-btn{background:var(--accent-color);border:0;border-radius:5px;width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.send-btn:disabled{background:#555;cursor:not-allowed}.send-btn i{color:white;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:1000;justify-content:center;align-items:center;padding:15px}
+.modal-content{background:var(--sidebar-color);padding:20px;border-radius:8px;width:90%;max-width:400px;max-height:90dvh;overflow:auto}
+.form-group{margin-bottom:15px}.form-group label{display:block;margin-bottom:7px}
+.form-group input,.form-group select{width:100%;padding:10px;border-radius:5px;border:1px solid var(--border-color);background:var(--input-bg);color:white}
+.close-modal{float:left;cursor:pointer;font-size:25px;padding:4px 10px}
+.typing-indicator{display:inline-block;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.mobile-header{display:none;padding:10px;background:var(--sidebar-color);justify-content:space-between;align-items:center;min-height:48px}
+.mobile-header i{cursor:pointer;font-size:20px}.status-note{color:#aaa;font-size:12px;margin-top:10px;line-height:1.5}
+@media(max-width:768px){.sidebar{position:fixed;top:0;right:0;height:100%;height:100dvh;transform:translateX(100%);box-shadow:-5px 0 20px #0004}.sidebar.active{transform:translateX(0)}.mobile-header{display:flex}.message{padding:18px 14px;gap:12px}.input-area{padding:12px}}
+</style>
 </head>
 <body>
-
-    <!-- زر القائمة في الموبايل -->
-    <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
-
-    <!-- الشريط الجانبي -->
-    <div class="sidebar" id="sidebar">
-        <button class="new-chat-btn" onclick="startNewChat()">
-            <i class="fas fa-plus"></i> محادثة جديدة
-        </button>
-
-        <div class="history-list" id="historyList">
-            <!-- سيتم إضافة المحادثات هنا بواسطة JS -->
-        </div>
-
-        <div class="settings-btn" onclick="openSettings()">
-            <i class="fas fa-cog"></i> الإعدادات
-        </div>
-    </div>
-
-    <!-- منطقة المحادثة الرئيسية -->
-    <div class="main-chat">
-        <div class="chat-container" id="chatContainer">
-            <!-- رسالة ترحيبية -->
-            <div class="message-row bot">
-                <div class="message-content">
-                    <div class="avatar"><i class="fas fa-robot"></i></div>
-                    <div class="text-content">
-                        <p>أهلاً بك! أنا نسخة خاصة من ChatGPT تم تطويري للإجابة على أي سؤال، وبرمجة الأكواد، ومساعدتك في أي وقت.</p>
-                        <p>يرجى إدخال مفتاح API الخاص بـ OpenAI في الإعدادات لاستخدام قدرتي الكاملة.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="input-area">
-            <div class="input-container">
-                <textarea id="userInput" rows="1" placeholder="أرسل رسالة..."></textarea>
-                <button class="send-btn" id="sendBtn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
-            </div>
-        </div>
-    </div><!-- نافذة الإعدادات -->
-    <div class="modal" id="settingsModal">
-        <div class="modal-content">
-            <h2 style="margin-bottom: 20px;">الإعدادات</h2>
-            <div class="form-group">
-                <label>مفتاح OpenAI
+<div class="mobile-header">
+<i class="fas fa-bars" onclick="toggleSidebar()"></i><span>المحادثة</span>
+<i class="fas fa-plus" onclick="startNewChat()" style="color:var(--accent-color)"></i>
+</div>
+<div class="sidebar" id="sidebar">
+<button class="new-chat-btn" onclick="startNewChat()"><i class="fas fa-plus"></i> محادثة جديدة</button>
+<div style="font-size:12px;color:#8e8ea0;margin-bottom:10px">الأيام الأخيرة</div>
+<div class="history-list" id="historyList"></div>
+<div class="settings-btn" onclick="openSettings()"><i class="fas fa-cog"></i> الإعدادات</div>
+</div>
+<div class="main-chat">
+<div class="chat-container" id="chatContainer"></div>
+<div class="input-area"><div class="input-wrapper">
+<textarea id="userInput" rows="1" placeholder="أرسل رسالة..."></textarea>
+<button class="send-btn" id="sendBtn" onclick="sendMessage()"><i class="fas fa-arrow-right"></i></button>
+</div></div>
+</div>
+<div class="modal" id="settingsModal"><div class="modal-content">
+<h2 style="margin-bottom:20px">الإعدادات</h2>
+<div class="form-group" style="margin-top:20px"><label for="apiKey">مفتاح OpenAI API</label><input type="password" id="apiKey" placeholder="sk-..." autocomplete="off"></div>
+<div class="form-group"><label for="modelSelect">النموذج</label>
+<select id="modelSelect">
+<option value="gpt-3.5-turbo">GPT-3.5 Turbo (سريع)</option>
+<option value="gpt-4">GPT-4 (ذكي جداً)</option>
+<option value="gpt-4o" selected>GPT-4o</option>
+</select></div>
+<p class="status-note">يُحفظ المفتاح محليًا على هذا الجهاز. لا تشارك بيانات المفتاح مع أحد.</p>
+<div style="margin-top:20px;text-align:left">
+<button onclick="saveSettings()" style="background:var(--accent-color);color:white;border:0;padding:10px 20px;border-radius:5px;cursor:pointer">حفظ الإعدادات</button>
+<span class="close-modal" onclick="closeSettings()">&times;</span>
+</div></div></div>
+<script>
+'use strict';
+const STORAGE_KEY='chat_app_settings',CONVERSATIONS_KEY='conversations',API_URL='https://api.openai.com/v1/chat/completions';
+let conversations=readJSON(CONVERSATIONS_KEY,{}),currentChatId=null,messages=[],isSending=false;
+const userInput=document.getElementById('userInput'),chatContainer=document.getElementById('chatContainer'),sidebar=document.getElementById('sidebar'),historyList=document.getElementById('historyList'),settingsModal=document.getElementById('settingsModal'),apiKeyInput=document.getElementById('apiKey'),modelSelect=document.getElementById('modelSelect'),sendBtn=document.getElementById('sendBtn');
+function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+window.addEventListener('load',()=>{
+const s=readJSON(STORAGE_KEY,{});if(s.apiKey)apiKeyInput.value=s.apiKey;if(s.model)modelSelect.value=s.model;
+loadChatHistory();
+userInput.addEventListener('input',()=>{userInput.style.height='auto';userInput.style.height=Math.min(userInput.scrollHeight,200)+'px'});
+userInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+settingsModal.addEventListener('click',e=>{if(e.target===settingsModal)closeSettings()});
+});
+function openSettings(){settingsModal.style.display='flex'}function closeSettings(){settingsModal.style.display='none'}
+function saveSettings(){localStorage.setItem(STORAGE_KEY,JSON.stringify({apiKey:apiKeyInput.value.trim(),model:modelSelect.value}));closeSettings();showNotice('تم حفظ الإعدادات على هذا الجهاز')}
+function showNotice(text,error=false){const n=document.createElement('div');n.textContent=text;n.style.cssText=`position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:${error?'#a93232':'#287a55'};color:white;padding:11px 16px;border-radius:7px;z-index:2000;max-width:90%;text-align:center`;document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+function toggleSidebar(){sidebar.classList.toggle('active')}
+function startNewChat(){currentChatId=Date.now().toString();messages=[];chatContainer.innerHTML='';renderWelcomeMessage();saveCurrentChat();renderHistory();sidebar.classList.remove('active');userInput.focus()}
+function loadChatHistory(){const ids=Object.keys(conversations).sort((a,b)=>Number(b)-Number(a));if(ids.length)loadChat(ids[0]);else startNewChat();renderHistory()}
+function renderHistory(){historyList.innerHTML='';Object.keys(conversations).sort((a,b)=>Number(b)-Number(a)).forEach(id=>{const item=document.createElement('div');item.className='history-item'+(id===currentChatId?' active':'');const ic=document.createElement('i');ic.className='far fa-message';const title=document.createElement('span');title.className='history-title';title.textContent=conversations[id].title||'محادثة جديدة';const del=document.createElement('button');del.className='delete-chat';del.innerHTML='<i class="fas fa-trash"></i>';del.title='حذف المحادثة';del.onclick=e=>deleteChat(id,e);item.append(ic,title,del);item.onclick=()=>loadChat(id);historyList.appendChild(item)})}
+function loadChat(id){if(!conversations[id])return;currentChatId=id;messages=Array.isArray(conversations[id].messages)?[...conversations[id].messages]:[];chatContainer.innerHTML='';if(!messages.length)renderWelcomeMessage();else messages.forEach(m=>appendMessageToUI(m.role==='user'?'user':'ai',m.content,false));renderHistory();scrollToBottom();sidebar.classList.remove('active')}
+function deleteChat(id,e){e.stopPropagation();delete conversations[id];localStorage.setItem(CONVERSATIONS_KEY,JSON.stringify(conversations));if(currentChatId===id){currentChatId=null;messages=[];const ids=Object.keys(conversations).sort((a,b)=>Number(b)-Number(a));if(ids.length)loadChat(ids[0]);else startNewChat()}else renderHistory()}
+function renderWelcomeMessage(){appendMessageToUI('ai','أهلاً بك! أنا مساعدك الذكي المتطور. أدخل مفتاح API من الإعدادات لتفعيل الردود الحقيقية.')}
+function appendMessageToUI(role,content,scroll=true){const row=document.createElement('div');row.className='message '+(role==='user'?'user':'ai');const avatar=document.createElement('div');avatar.className='avatar '+(role==='user'?'user':'ai');const icon=document.createElement('i');icon.className=role==='user'?'fas fa-user':'fas fa-robot';avatar.appendChild(icon);const body=document.createElement('div');body.className='message-content';body.innerHTML=parseMarkdown(String(content??''));row.append(avatar,body);chatContainer.appendChild(row);if(window.hljs)row.querySelectorAll('pre code').forEach(b=>hljs.highlightElement(b));if(scroll)scrollToBottom();return row}
+function parseMarkdown(text){if(window.marked&&window.DOMPurify)return DOMPurify.sanitize(marked.parse(text,{breaks:true,gfm:true}));return text.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/\n/g,'<br>')}
+function scrollToBottom(){requestAnimationFrame(()=>chatContainer.scrollTop=chatContainer.scrollHeight)}
+function saveCurrentChat(){if(!currentChatId)return;const first=messages.find(m=>m.role==='user');conversations[currentChatId]={title:first?first.content.slice(0,35):'محادثة جديدة',messages,updatedAt:Date.now()};try{localStorage.setItem(CONVERSATIONS_KEY,JSON.stringify(conversations))}catch(e){showNotice('مساحة التخزين ممتلئة؛ احذف بعض المحادثات',true)}renderHistory()}
+async function sendMessage(){
+const text=userInput.value.trim();if(!text||isSending)return;
+const saved=readJSON(STORAGE_KEY,{}),key=apiKeyInput.value.trim()||saved.apiKey||'',model=modelSelect.value||saved.model||'gpt-4o';
+if(!key){showNotice('أدخل مفتاح OpenAI API من الإعدادات أولاً',true);openSettings();return}
+if(!currentChatId)currentChatId=Date.now().toString();
+messages.push({role:'user',content:text});appendMessageToUI('user',text);userInput.value='';userInput.style.height='auto';saveCurrentChat();
+isSending=true;sendBtn.disabled=true;const loading=appendMessageToUI('ai','<span class="typing-indicator">يفكر الآن...</span>');
+try{const answer=await callOpenAI(key,model,loading);messages.push({role:'assistant',content:answer});saveCurrentChat()}
+catch(e){loading.querySelector('.message-content').textContent='حدث خطأ: '+e.message;messages.pop();saveCurrentChat();showNotice(e.message,true)}
+finally{isSending=false;sendBtn.disabled=false;userInput.focus()}
+}
+async function callOpenAI(key,model,loading){
+const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages,stream:true})});
+if(!response.ok){let detail='';try{detail=(await response.json()).error?.message||''}catch(e){}if(response.status===401)throw new Error('مفتاح API غير صحيح.');if(response.status===429)throw new Error('تم تجاوز حد الاستخدام أو الرصيد في حساب API.');throw new Error(detail||`فشل الاتصال بخدمة OpenAI (HTTP ${response.status}).`)}
+if(!response.body)throw new Error('المتصفح لا يدعم استقبال الرد المتدفق.');
+const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',answer='';const body=loading.querySelector('.message-content');body.textContent='';
+while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split('\n');buffer=lines.pop()||'';for(const raw of lines){const line=raw.trim();if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')continue;try{const packet=JSON.parse(data);if(packet.error)throw new Error(packet.error.message||'خطأ من OpenAI');const piece=packet.choices?.[0]?.delta?.content;if(piece){answer+=piece;body.innerHTML=parseMarkdown(answer);if(window.hljs)body.querySelectorAll('pre code').forEach(b=>{if(!b.dataset.highlighted)hljs.highlightElement(b)});scrollToBottom()}}catch(e){if(e instanceof SyntaxError)continue;throw e}}}
+if(!answer)throw new Error('وصل رد فارغ. تحقق من النموذج وإعدادات API.');return answer
+}
+</script>
+</body>
+</html>
