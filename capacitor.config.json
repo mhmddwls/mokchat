@@ -1,0 +1,6 @@
+{
+  "appId": "com.smartchat.app",
+  "appName": "المستقبل الذكي",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
